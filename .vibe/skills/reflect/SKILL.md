@@ -4,11 +4,12 @@ description: >-
   Reflect on the conversation and update the brain. Use when wrapping up, after mistakes
   or corrections, or when significant codebase knowledge was gained. Triggers: "reflect",
   "remember this".
+user-invocable: true
 ---
 
 # Reflect
 
-Review the conversation and persist learnings — to `brain/`, to skill files, or as structural enforcement.
+Review the conversation and persist learnings — to `brain/`, to skill files, to `AGENTS.md`, or as structural enforcement.
 
 ## Process
 
@@ -23,7 +24,7 @@ Review the conversation and persist learnings — to `brain/`, to skill files, o
    - Repeated manual steps that could be automated or encoded
 3. **Skip** anything trivial or already captured in existing brain files
 4. **Route each learning** to the right destination (see Routing below)
-5. **Update `brain/index.md`** if any brain files were added or removed
+5. **Confirm the index is current** — `brain/index.md` regenerates itself through the `index-brain` hook, so check it picked up new files instead of editing it
 
 ## Routing
 
@@ -41,13 +42,17 @@ Codebase knowledge, principles, gotchas — anything that informs future session
 - Group in directories with index files using `[[wikilinks]]`.
 - No inlined content in index files.
 
-### Skill improvements (`.agents/skills/<skill>/`)
+### Skill improvements (`.vibe/skills/<skill>/`)
 
-If a learning is about how a specific skill works — its process, prompts, or edge cases — update the skill directly.
+If a learning is about how a specific skill works — its process, prompts, or edge cases — update the skill directly. Load the `skill-creator` skill first if the change touches frontmatter, support files, or discovery.
+
+### Project rules (`AGENTS.md`)
+
+Vibe loads `AGENTS.md` from the project root into every session, so it is the right home for standing instructions: conventions to follow, commands to run, paths to avoid. Keep it short — it costs context on every turn. A note that belongs in `brain/` because it is *knowledge* does not belong here; only *instructions*.
 
 ### Backlog items
 
-Follow-up work that can't be done during reflection — bugs, non-trivial rewrites, tooling gaps. File as a todo or backlog item.
+Follow-up work that can't be done during reflection — bugs, non-trivial rewrites, tooling gaps. File as a todo.
 
 ## Summary
 
@@ -55,6 +60,7 @@ Follow-up work that can't be done during reflection — bugs, non-trivial rewrit
 ## Reflect Summary
 - Brain: [files created/updated, one-line each]
 - Skills: [skill files modified, one-line each]
+- AGENTS.md: [sections added or changed]
 - Structural: [rules/scripts/checks added]
 - Todos: [follow-up items filed]
 ```

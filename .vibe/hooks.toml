@@ -1,0 +1,20 @@
+# Brainmaxxing hooks for Vibe.
+#
+# Vibe runs hooks with the session's working directory as cwd and reads their
+# stdout as a JSON result. Both scripts locate the vault by walking up from cwd,
+# so they work from a subdirectory of the project too.
+
+[[hooks]]
+name = "inject-brain"
+type = "session_start"
+command = "sh .vibe/hooks/inject-brain.sh"
+timeout = 15.0
+description = "Add brain/index.md to the session's first message"
+
+[[hooks]]
+name = "index-brain"
+type = "post_tool"
+match = "re:write_file|edit|bash|process_start"
+command = "sh .vibe/hooks/index-brain.sh"
+timeout = 30.0
+description = "Rebuild brain/index.md when a tool writes under brain/"

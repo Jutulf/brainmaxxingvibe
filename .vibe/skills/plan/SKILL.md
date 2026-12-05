@@ -4,13 +4,14 @@ description: >-
   Break down medium-to-large tasks into phased plans in brain/plans/. Planning only — does not
   implement. Use for new features, multi-file refactors, or architectural changes — not small
   fixes. Triggers: "plan this", "break this down".
+user-invocable: true
 ---
 
 # Plan
 
 Produce implementation plans grounded in project principles. Write plans to `brain/plans/`. **Do NOT implement anything — the plan is the deliverable.**
 
-**Use Tasks to track progress.** Create a task for each step (TaskCreate), mark each in_progress when starting and completed when done (TaskUpdate). Check TaskList after completing each step.
+**Track progress with the `todo` tool.** Write the step list up front, then rewrite it as each step finishes so the user sees where the plan stands.
 
 ## Step 0 — Triage Complexity
 
@@ -33,31 +34,32 @@ Read `brain/principles.md`. Follow every `[[wikilink]]` and read each linked pri
 
 ## Step 2 — Define Scope and Constraints
 
-Use `AskUserQuestion` to resolve ambiguity before exploring the codebase:
+Use `ask_user_question` to resolve ambiguity before exploring the codebase:
 
 - What is in scope vs explicitly out of scope?
 - Are there constraints (dependencies, platform requirements, existing patterns to preserve)?
 - What does "done" look like?
 
-Frame questions with concrete options. If the request is already clear, confirm scope boundaries briefly and move on.
+Put concrete options on each question, with the recommended one first. If the request is already clear, confirm scope boundaries briefly and move on.
 
 ## Step 3 — Explore Context with Subagents
 
-**Always** delegate exploration to subagents via the `Task` tool. Never do large-scale codebase exploration in the main context.
+**Always** delegate exploration to subagents with `agents.spawn`. Never do large-scale codebase exploration in the main context.
 
-Spawn exploration agents (subagent_type: `Explore`) to:
+Spawn children for read-only exploration (`config_name: "explore"`; if that configuration is unavailable, spawn a generic child with instructions to read only and report) to:
+
 - Read existing code in affected areas
 - Identify patterns, conventions, and dependencies
 - Map architecture relevant to the change
 - Find tests, types, and related infrastructure
 
-Run multiple agents in parallel when investigating independent areas.
+Spawn several in parallel when the areas are independent, then collect their reports. Do not poll: `wait` for the children, then read what they returned.
 
 ## Step 4 — Gather Domain Skills
 
-Check installed skills (`.agents/skills/`, `.claude/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
+Check installed skills (`.vibe/skills/`, `~/.vibe/skills/`, `~/.agents/skills/`, plus the skills Vibe ships) for any that match the plan's domain. **Load matched skills now** with the `skill` tool and incorporate their guidance into the plan.
 
-If the plan touches a domain **not covered** by installed skills, use `find-skills` to search for a relevant skill. If one is found, install it (project-local) and incorporate its guidance. Note what was installed so the user can see it. After the plan is written, delete any one-off skills that won't be needed again.
+If the plan touches a domain **not covered** by an installed skill, note the gap in the plan's *Applicable skills* section and offer to write a project-local skill under `.vibe/skills/`. If the user wants one, load the `skill-creator` skill and follow it. Tell the user what you added, and remove any one-off skill that won't be needed again once the plan is written.
 
 ## Step 5 — Write the Plan
 
@@ -95,7 +97,7 @@ Must include:
 - **Context** — what problem this solves and why
 - **Scope** — what's included, what's explicitly excluded
 - **Constraints** — technical, platform, dependency, or pattern constraints
-- **Applicable skills** — domain skills from Step 4 (list by name so implementers invoke them)
+- **Applicable skills** — domain skills from Step 4 (list by name so implementers load them)
 - **Phases** — ordered links to phase files: `[[plans/42-mvp/phase-1-scaffold]]`
 - **Verification** — project-level verification commands
 
@@ -112,7 +114,9 @@ Each phase file must include:
 
 Order phases per the sequencing principle: infrastructure and shared types first, features after. Each phase should be independently shippable.
 
-**Skill changes:** If a phase involves creating or updating a skill (any file in `.claude/skills/` or `.agents/skills/`), the phase must instruct the implementer to use the `skill-creator` skill during that phase.
+**Skill changes:** If a phase involves creating or updating a skill (any file under `.vibe/skills/`), the phase must instruct the implementer to load the `skill-creator` skill during that phase.
+
+**Hook changes:** If a phase involves changing `.vibe/hooks.toml` or a script under `.vibe/hooks/`, the phase must state how the hook gets verified — hooks fail open, so a broken one is silent.
 
 ### Redesign check
 
@@ -147,7 +151,7 @@ Per prove-it-works: "it compiles" is not verification. Every phase must describe
 
 Update `brain/plans/index.md` with a wikilink to the new plan's overview.
 
-Do NOT edit `brain/index.md` — the auto-index hook maintains it automatically.
+Do NOT edit `brain/index.md` — the `index-brain` hook maintains it automatically.
 
 ## Step 8 — Present to User
 

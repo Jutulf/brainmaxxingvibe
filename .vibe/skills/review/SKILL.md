@@ -3,13 +3,14 @@ name: review
 description: >-
   Principle-grounded review of code changes, PRs, or plans. Use when asked to review, critique,
   or assess quality of work — "review", "review this", "code review", "check this".
+user-invocable: true
 ---
 
 # Review
 
 Thorough review grounded in project principles. **Do NOT make changes — the review is the deliverable.**
 
-**Use Tasks to track progress.** Create a task for each step below (TaskCreate), mark each in_progress when starting and completed when done (TaskUpdate). Check TaskList after each step.
+**Track progress with the `todo` tool.** Write the step list up front, then rewrite it as each step finishes so the user sees where the review stands.
 
 ## Step 1 — Load Principles
 
@@ -29,22 +30,21 @@ Auto-detect review mode from change size:
 
 For **SMALL CHANGE** reviews, read files directly in the main context — delegation overhead exceeds the cost of reading a few files.
 
-For **BIG CHANGE** reviews, delegate exploration to subagents via the `Task` tool.
+For **BIG CHANGE** reviews, delegate exploration to subagents with `agents.spawn` (`config_name: "explore"`; if that configuration is unavailable, spawn a generic child with instructions to read only and report):
 
-Spawn exploration agents (subagent_type: `Explore`) to:
 - Read the code or plan under review
 - Identify dependencies, callers, and downstream effects
 - Map relevant types, tests, and infrastructure
 
-Run multiple agents in parallel when investigating independent areas.
+Spawn several in parallel when the areas are independent. Do not poll: `wait` for them, then read what they returned.
 
 ## Step 4 — Gather Domain Skills
 
-Check installed skills (`.agents/skills/`, `.claude/skills/`) for any that match the review's domain.
+Check installed skills (`.vibe/skills/`, `~/.vibe/skills/`, `~/.agents/skills/`, plus the skills Vibe ships) for any that match the review's domain.
 
-**Invoke matched skills now** — read their output and use domain guidance to inform your review.
+**Load matched skills now** with the `skill` tool and use their domain guidance to inform the review.
 
-For domains not covered by installed skills, use `find-skills` to search for a relevant skill.
+If the domain is genuinely uncovered, say so in the verdict rather than inventing domain rules.
 
 ## Step 5 — Assessment Pipeline
 
@@ -91,6 +91,7 @@ For each changed file, check against loaded principles. Common violations:
 - Bolted-on changes instead of redesign (redesign-from-first-principles)
 - Missing verification (prove-it-works)
 - Unnecessarily added complexity (subtract-before-you-add)
+- Instructions enforced by prose where a hook, script or check would hold (encode-lessons-in-structure)
 
 ## Step 6 — Issue Format
 
@@ -109,7 +110,7 @@ For each changed file, check against loaded principles. Common violations:
 - **medium**: Worth fixing but not blocking on its own. Multiple mediums may trigger rejection.
 - **low**: Style, documentation, minor improvements. Note but don't block on these.
 
-When using `AskUserQuestion`, label each option with issue NUMBER and option LETTER. Recommended option is always first.
+When using `ask_user_question`, label each option with issue NUMBER and option LETTER. Recommended option is always first.
 
 ## Step 7 — Verdict
 
