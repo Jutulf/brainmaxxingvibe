@@ -43,9 +43,9 @@ The `brain` skill is model-only: it holds the vault's writing conventions and lo
 
 ## Installation
 
-Tell Vibe, from this repository:
+Tell Vibe:
 
-> Install brainmaxxing from this repository into <target project>.
+> Install brainmaxxing from https://github.com/Jutulf/brainmaxxingvibe into this project.
 
 It needs to:
 
